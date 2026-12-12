@@ -10,8 +10,8 @@ Aplikasi console berbasis **TypeScript** untuk pengelolaan menu dan transaksi ka
 | No | Nama Lengkap | NIM | Peran |
 |----|--------------|-----|-------|
 | 1 | Cristian Lambok Marshel Rajagukguk | 263140707111077 | Setup Repo, Struktur Data, Menu Utama, Create, Kasir, & Dokumentasi |
-| 2 | Bagas Febriato | 263140707111078 | Fitur Read, Update, Delete, Search|
-| 3 | Danial Rajwa Harris Pratama | 263140707111057 | Flowchart, & Pengujian, Laporan |
+| 2 | Bagas Febriato | 263140707111078 | Fitur Read, Update, & Flowchart|
+| 3 | Danial Rajwa Harris Pratama | 263140707111057 | Delete, Search ,README, & penyusunan laporan |
 
 ## Fitur Aplikasi
 
