@@ -128,9 +128,9 @@ Flowchart pada Gambar 2.1 merepresentasikan alur eksekusi fungsi `mainMenu()` pa
 
 | Nama & NIM | Akun GitHub | Fitur / Bagian Kode yang Dikerjakan | Tautan Pull Request Utama |
 |---|---|---|---|
-| Cristian Lambok Marshel Rajagukguk<br>NIM: 263140707111077 | @cristianlambok | Setup repository, struktur data `MenuItem`, `mainMenu()`, fitur Create (`tambahMenu`), fitur Transaksi Kasir | *(Isi tautan PR setelah dibuat di GitHub)* |
-| Bagas Febriato<br>NIM: 263140707111078 | @bagasvscode-svg | Fitur Read (`tampilkanDataMenu`), Update (`ubahDataMenu`), Flowchart | *(Isi tautan PR setelah dibuat di GitHub)* |
-| Danial Rajwa Harris Pratama<br>NIM: 263140707111057 | @dharrisprtama-TI | Delete (`hapusDataMenu`), Search (`cariMenu`), README, & penyusunan laporan | *(Isi tautan PR setelah dibuat di GitHub)* |
+| Cristian Lambok Marshel Rajagukguk<br>NIM: 263140707111077 | @cristianlambok | Setup repository, struktur data `MenuItem`, `mainMenu()`, fitur Create (`tambahMenu`), fitur Transaksi Kasir | 
+| Bagas Febriato<br>NIM: 263140707111078 | @bagasvscode-svg | Fitur Read (`tampilkanDataMenu`), Update (`ubahDataMenu`), Flowchart | 
+| Danial Rajwa Harris Pratama<br>NIM: 263140707111057 | @dharrisprtama-TI | Delete (`hapusDataMenu`), Search (`cariMenu`), README, & penyusunan laporan | 
 
 ### 3.3 Screenshot Hasil Pengujian Program
 
