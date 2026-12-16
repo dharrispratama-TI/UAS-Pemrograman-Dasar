@@ -12,7 +12,7 @@ Kelas: T1G | Kelompok:8
 | No. | Nama Lengkap Mahasiswa | NIM | Username GitHub |
 |---|---|---|---|
 | 1. | Cristian Lambok Marshel Rajagukguk | 263140707111077 | @cristianlambok |
-| 2. | Bagas Febriato | 263140707111078 | @bagaasvscode-svg |
+| 2. | Bagas Febriato | 263140707111078 | @bagasvscode-svg |
 | 3. | Danial Rajwa Harris Pratama | 263140707111057 | @dharrispratama-TI |
 
 **Tautan Repository GitHub (Public):**
@@ -130,7 +130,7 @@ Flowchart pada Gambar 2.1 merepresentasikan alur eksekusi fungsi `mainMenu()` pa
 |---|---|---|---|
 | Cristian Lambok Marshel Rajagukguk<br>NIM: 263140707111077 | @cristianlambok | Setup repository, struktur data `MenuItem`, `mainMenu()`, fitur Create (`tambahMenu`), fitur Transaksi Kasir | 
 | Bagas Febriato<br>NIM: 263140707111078 | @bagasvscode-svg | Fitur Read (`tampilkanDataMenu`), Update (`ubahDataMenu`), Flowchart | 
-| Danial Rajwa Harris Pratama<br>NIM: 263140707111057 | @dharrisprtama-TI | Delete (`hapusDataMenu`), Search (`cariMenu`), README, & penyusunan laporan | 
+| Danial Rajwa Harris Pratama<br>NIM: 263140707111057 | @dharrispratama-TI | Delete (`hapusDataMenu`), Search (`cariMenu`), README, & penyusunan laporan | 
 
 ### 3.3 Screenshot Hasil Pengujian Program
 
