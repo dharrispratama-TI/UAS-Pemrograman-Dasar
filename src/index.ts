@@ -87,11 +87,11 @@ const rl: readline.Interface = readline.createInterface({
   input: process.stdin,
   output: process.stdout,
 });
-
+// Antrean untuk menampung baris input dan pembaca yang sedang menunggu
 const antreanBaris: string[] = [];
 const antreanMenunggu: Array<(nilai: string) => void> = [];
 let inputDitutup: boolean = false;
-
+// Setiap baris input diberikan ke pembaca yang menunggu atau disimpan di antrean
 rl.on("line", (baris: string): void => {
   const resolver = antreanMenunggu.shift();
   if (resolver !== undefined) {
@@ -100,7 +100,7 @@ rl.on("line", (baris: string): void => {
     antreanBaris.push(baris);
   }
 });
-
+// Saat input ditutup, semua pembaca yang menunggu diberi nilai "0" (keluar)
 rl.on("close", (): void => {
   inputDitutup = true;
   while (antreanMenunggu.length > 0) {
@@ -226,7 +226,7 @@ function validasiDataMenu(
   const kategoriValid: boolean =
     kategori === "Makanan" || kategori === "Minuman" || kategori === "Snack";
   const angkaValid: boolean = !Number.isNaN(harga) && !Number.isNaN(stok);
-
+  // Seluruh syarat harus terpenuhi agar data dinyatakan valid
   return idValid && namaValid && kategoriValid && angkaValid && harga > 0 && stok >= 0;
 }
 
@@ -256,7 +256,7 @@ async function pilihKategoriMenu(): Promise<string> {
   console.log("  2. Minuman");
   console.log("  3. Snack");
   const pilihan: string = await tanya("Masukkan pilihan kategori (1-3): ");
-
+  // Memetakan nomor pilihan menjadi nama kategori; teks kosong berarti tidak valid
   switch (pilihan) {
     case "1":
       return "Makanan";
@@ -270,20 +270,20 @@ async function pilihKategoriMenu(): Promise<string> {
 }
 
 /**
- * Meminta input angka yang valid melalui perulangan do...while.
+ * Meminta input bilangan bulat melalui do...while. Jika nilaiLama diisi, Enter memakai nilai lama.
  */
-async function bacaAngkaValid(prompt: string, minimal: number): Promise<number> {
+async function bacaAngkaValid(prompt: string, minimal: number, nilaiLama: number = NaN): Promise<number> {
   let nilai: number = -1;
   let valid: boolean = false;
-
+  // Mengulang pertanyaan sampai angka yang dimasukkan valid
   do {
     const teksInput: string = await tanya(prompt);
-    nilai = Number(teksInput);
-
-    if (teksInput !== "" && !Number.isNaN(nilai) && nilai >= minimal) {
+    nilai = teksInput !== "" ? Number(teksInput) : nilaiLama;
+    // isInteger menolak input kosong (NaN), huruf, dan angka desimal
+    if (Number.isInteger(nilai) && nilai >= minimal) {
       valid = true;
     } else {
-      console.log(`[Validasi] Masukkan angka yang valid (minimal ${minimal}).`);
+      console.log(`[Validasi] Masukkan bilangan bulat yang valid (minimal ${minimal}).`);
     }
   } while (!valid);
 
@@ -300,7 +300,7 @@ async function bacaAngkaValid(prompt: string, minimal: number): Promise<number> 
 async function tambahMenu(): Promise<void> {
   console.log("\n--- TAMBAH MENU KANTIN BARU (CREATE) ---");
   const idInput: string = (await tanya("Masukkan ID Menu (contoh MN06): ")).toUpperCase();
-
+  // Memastikan ID tidak kosong, tanpa spasi, dan minimal 3 karakter
   if (idInput === "" || idInput.includes(" ") || idInput.length < 3) {
     console.log("[Gagal] ID menu minimal 3 karakter dan tidak boleh mengandung spasi.");
     return;
@@ -314,36 +314,36 @@ async function tambahMenu(): Promise<void> {
     console.log(`[Gagal] Menu dengan ID "${idInput}" sudah terdaftar (${duplikat.nama}).`);
     return;
   }
-
+  // Membaca nama menu, minimal 2 karakter
   const namaInput: string = await tanya("Masukkan Nama Menu            : ");
   if (namaInput.length < 2) {
     console.log("[Gagal] Nama menu minimal terdiri dari 2 karakter.");
     return;
   }
-
+  // Membaca kategori; pilihan di luar 1-3 membatalkan proses tambah
   const kategoriInput: string = await pilihKategoriMenu();
   if (kategoriInput === "") {
     console.log("[Gagal] Pilihan kategori tidak valid. Gunakan angka 1, 2, atau 3.");
     return;
   }
-
+  // Membaca harga dan stok, diulang sampai angkanya valid
   const hargaInput: number = await bacaAngkaValid("Masukkan Harga (Rp, > 0)      : ", 1);
   const stokInput: number = await bacaAngkaValid("Masukkan Stok Awal (>= 0)     : ", 0);
-
+  // Memberi info jika harga bukan kelipatan Rp 500 (sisa bagi tidak nol)
   if (hargaInput % 500 !== 0) {
     console.log("[Info] Catatan: Harga bukan kelipatan Rp 500, tetap disimpan sesuai input.");
   }
-
+  // Status aktif hanya jika pengguna menjawab Y dan stok lebih dari 0
   const konfirmasiTersedia: string = (
     await tanya("Status menu aktif dijual? (Y/N): ")
   ).toUpperCase();
   const statusAktif: boolean = konfirmasiTersedia === "Y" && stokInput > 0;
-
+  // Memeriksa ulang seluruh data sebelum disimpan
   if (!validasiDataMenu(idInput, namaInput, kategoriInput, hargaInput, stokInput)) {
     console.log("[Gagal] Data menu gagal melewati validasi akhir.");
     return;
   }
-
+  // Menyusun object menu baru sesuai interface MenuItem
   const menuBaru: MenuItem = {
     id: idInput,
     nama: namaInput,
@@ -352,7 +352,7 @@ async function tambahMenu(): Promise<void> {
     stok: stokInput,
     tersedia: statusAktif,
   };
-
+  // Menyimpan data baru ke akhir array dengan push()
   daftarMenu.push(menuBaru);
   console.log(`\n[Berhasil] Menu "${menuBaru.nama}" (${menuBaru.id}) berhasil ditambahkan!`);
   cetakDetailMenu(menuBaru);
@@ -363,18 +363,18 @@ async function tambahMenu(): Promise<void> {
  */
 async function tampilkanDataMenu(): Promise<void> {
   console.log("\n--- DAFTAR & DETAIL MENU KANTIN (READ) ---");
-
+  // Menampilkan pesan khusus jika data masih kosong
   if (daftarMenu.length === 0) {
     console.log("[Info] Belum ada data menu yang tersimpan.");
     return;
   }
-
+  // Mencetak judul kolom tabel
   cetakGaris("=", 72);
   console.log(
     `${"No".padEnd(4)} ${"ID".padEnd(7)} ${"Nama Menu".padEnd(25)} ${"Kategori".padEnd(10)} ${"Harga".padEnd(11)} ${"Stok".padEnd(5)} ${"Status"}`
   );
   cetakGaris("-", 72);
-
+  // Penampung jumlah stok seluruh menu
   let totalStokKeseluruhan: number = 0;
 
   // Pengulangan for klasik untuk menampilkan tabel data
@@ -387,7 +387,7 @@ async function tampilkanDataMenu(): Promise<void> {
       `${nomorUrut} ${item.id.padEnd(7)} ${item.nama.slice(0, 24).padEnd(25)} ${item.kategori.padEnd(10)} ${formatRupiah(item.harga).padEnd(11)} ${String(item.stok).padEnd(5)} ${labelStatus}`
     );
   }
-
+  // Menampilkan ringkasan inventaris di bawah tabel
   cetakGaris("-", 72);
   const totalNilaiAset: number = hitungTotalNilaiInventaris(daftarMenu);
   const rataHarga: number = hitungRataRataHarga(daftarMenu);
@@ -396,11 +396,11 @@ async function tampilkanDataMenu(): Promise<void> {
   console.log(`Rata-rata Harga    : ${formatRupiah(rataHarga)}`);
   console.log(`Total Nilai Stok   : ${formatRupiah(totalNilaiAset)}`);
   cetakGaris("=", 72);
-
+  // Menawarkan tampilan detail satu menu berdasarkan ID
   const lihatDetail: string = (
     await tanya("Ingin melihat detail menu berdasarkan ID? (Y/N): ")
   ).toUpperCase();
-
+  // Mencari satu menu dengan find(); ada pesan jika ID tidak ditemukan
   if (lihatDetail === "Y") {
     const cariId: string = (await tanya("Masukkan ID Menu yang ingin dilihat: ")).toUpperCase();
     const ditemukan: MenuItem | undefined = daftarMenu.find(
@@ -419,28 +419,28 @@ async function tampilkanDataMenu(): Promise<void> {
  */
 async function ubahDataMenu(): Promise<void> {
   console.log("\n--- UBAH DATA MENU (UPDATE) ---");
-
+  // Menampilkan pesan khusus jika data masih kosong
   if (daftarMenu.length === 0) {
     console.log("[Info] Data menu kosong, tidak ada yang dapat diubah.");
     return;
   }
-
+  // Mencari posisi menu di dalam array berdasarkan ID
   const targetId: string = (await tanya("Masukkan ID Menu yang akan diubah: ")).toUpperCase();
   const indeks: number = daftarMenu.findIndex((item: MenuItem): boolean => item.id === targetId);
-
+  // Nilai -1 berarti ID tidak ditemukan
   if (indeks === -1) {
     console.log(`[Gagal] Menu dengan ID "${targetId}" tidak ditemukan.`);
     return;
   }
-
+  // Menampilkan nilai lama sebelum diubah
   const menuSaatIni: MenuItem = daftarMenu[indeks];
   console.log("\nData menu saat ini:");
   cetakDetailMenu(menuSaatIni);
-  console.log("Catatan: Tekan Enter langsung jika tidak ingin mengubah field teks.");
-
+  console.log("Catatan: Tekan Enter langsung pada kolom yang tidak ingin diubah.");
+  // Nama baru; Enter mempertahankan nama lama
   const namaBaruInput: string = await tanya(`Nama Baru [${menuSaatIni.nama}]: `);
   const namaBaru: string = namaBaruInput !== "" ? namaBaruInput : menuSaatIni.nama;
-
+  // Kategori hanya dibaca ulang jika pengguna menjawab Y
   const ubahKategori: string = (await tanya("Ubah kategori? (Y/N): ")).toUpperCase();
   let kategoriBaru: string = menuSaatIni.kategori;
   if (ubahKategori === "Y") {
@@ -451,26 +451,26 @@ async function ubahDataMenu(): Promise<void> {
       console.log("[Info] Kategori tidak valid, mempertahankan kategori lama.");
     }
   }
-
+  // Harga dan stok baru; Enter mempertahankan nilai lama
   const hargaBaru: number = await bacaAngkaValid(
     `Harga Baru (sebelumnya ${menuSaatIni.harga}): `,
-    1
+    1, menuSaatIni.harga
   );
   const stokBaru: number = await bacaAngkaValid(
     `Stok Baru (sebelumnya ${menuSaatIni.stok}): `,
-    0
+    0, menuSaatIni.stok
   );
-
-  const statusInput: string = (
-    await tanya(`Aktifkan status tersedia? (Y/N, saat ini ${menuSaatIni.tersedia ? "Y" : "N"}): `)
-  ).toUpperCase();
-  const statusBaru: boolean = statusInput === "Y" && stokBaru > 0;
-
+  // Membaca status ketersediaan
+  const statusInput: string = (await tanya(`Aktifkan status tersedia? (Y/N, saat ini ${menuSaatIni.tersedia ? "Y" : "N"}): `)).toUpperCase();
+  // Enter atau jawaban selain Y/N mempertahankan status lama; stok 0 selalu tidak tersedia
+  const statusPilihan: boolean = statusInput === "Y" || (statusInput !== "N" && menuSaatIni.tersedia);
+  const statusBaru: boolean = statusPilihan && stokBaru > 0;
+  // Memvalidasi data hasil perubahan sebelum disimpan
   if (!validasiDataMenu(menuSaatIni.id, namaBaru, kategoriBaru, hargaBaru, stokBaru)) {
     console.log("[Gagal] Pembaruan dibatalkan karena data tidak valid.");
     return;
   }
-
+  // Mengganti data lama di posisi yang sama; ID tidak berubah
   daftarMenu[indeks] = {
     id: menuSaatIni.id,
     nama: namaBaru,
@@ -479,7 +479,7 @@ async function ubahDataMenu(): Promise<void> {
     stok: stokBaru,
     tersedia: statusBaru,
   };
-
+  // Menampilkan hasil perubahan
   console.log(`\n[Berhasil] Data menu ${menuSaatIni.id} berhasil diperbarui!`);
   cetakDetailMenu(daftarMenu[indeks]);
 }
@@ -489,28 +489,28 @@ async function ubahDataMenu(): Promise<void> {
  */
 async function hapusDataMenu(): Promise<void> {
   console.log("\n--- HAPUS DATA MENU (DELETE) ---");
-
+  // Menampilkan pesan khusus jika data masih kosong
   if (daftarMenu.length === 0) {
     console.log("[Info] Data menu kosong, tidak ada yang dapat dihapus.");
     return;
   }
-
+  // Mencari posisi menu di dalam array berdasarkan ID
   const targetId: string = (await tanya("Masukkan ID Menu yang akan dihapus: ")).toUpperCase();
   const indeks: number = daftarMenu.findIndex((item: MenuItem): boolean => item.id === targetId);
-
+  // Nilai -1 berarti ID tidak ditemukan
   if (indeks === -1) {
     console.log(`[Gagal] Menu dengan ID "${targetId}" tidak ditemukan.`);
     return;
   }
-
+  // Menampilkan data yang akan dihapus
   const targetMenu: MenuItem = daftarMenu[indeks];
   console.log("\nMenu yang akan dihapus:");
   cetakDetailMenu(targetMenu);
-
+  // Meminta konfirmasi Y/N sebelum menghapus
   const konfirmasi: string = (
     await tanya(`Apakah Anda yakin ingin menghapus "${targetMenu.nama}"? (Y/N): `)
   ).toUpperCase();
-
+  // Menghapus satu data dengan splice() hanya jika jawabannya Y
   if (konfirmasi === "Y") {
     const terhapus: MenuItem[] = daftarMenu.splice(indeks, 1);
     console.log(`[Berhasil] Menu "${terhapus[0].nama}" (${terhapus[0].id}) telah dihapus.`);
@@ -525,7 +525,7 @@ async function hapusDataMenu(): Promise<void> {
  */
 async function cariMenu(): Promise<void> {
   console.log("\n--- CARI & FILTER MENU KANTIN (SEARCH) ---");
-
+  // Membaca kata kunci dan seluruh filter; kosong berarti tidak disaring
   const kataKunci: string = (
     await tanya("Masukkan kata kunci nama atau ID (kosongkan untuk semua): ")
   ).toLowerCase();
@@ -538,7 +538,7 @@ async function cariMenu(): Promise<void> {
   const hanyaTersediaInput: string = (
     await tanya("Tampilkan hanya yang tersedia? (Y/N): ")
   ).toUpperCase();
-
+  // Mengolah filter: batas harga hanya dipakai jika berupa angka lebih dari 0
   const batasHarga: number = batasHargaTeks !== "" ? Number(batasHargaTeks) : 0;
   const pakaiBatasHarga: boolean = batasHargaTeks !== "" && !Number.isNaN(batasHarga) && batasHarga > 0;
   const hanyaTersedia: boolean = hanyaTersediaInput === "Y";
@@ -553,7 +553,7 @@ async function cariMenu(): Promise<void> {
       filterKategori === "" || item.kategori.toLowerCase() === filterKategori;
     return cocokKataKunci && cocokKategori;
   });
-
+  // Menampung menu yang lolos semua filter
   const hasilAkhir: MenuItem[] = [];
 
   // Nested if 3 tingkat (Level 1 -> Level 2 -> Level 3)
@@ -579,12 +579,12 @@ async function cariMenu(): Promise<void> {
   } else {
     console.log("[Info] Database menu masih kosong.");
   }
-
+  // Menampilkan pesan jika tidak ada hasil
   if (hasilAkhir.length === 0) {
     console.log("[Hasil] Tidak ditemukan menu yang memenuhi seluruh kriteria filter.");
     return;
   }
-
+  // Menampilkan jumlah hasil pencarian
   console.log(`\nDitemukan ${hasilAkhir.length} menu yang cocok:`);
   cetakGaris("-", 72);
   // Pengulangan for...of untuk menampilkan hasil pencarian
@@ -604,19 +604,19 @@ async function cariMenu(): Promise<void> {
  */
 async function prosesTransaksiKasir(): Promise<void> {
   console.log("\n--- PROSES TRANSAKSI KASIR KANTIN ---");
-
+  // Hanya menu aktif yang masih memiliki stok yang bisa dijual
   const menuTersedia: MenuItem[] = daftarMenu.filter(
     (item: MenuItem): boolean => item.tersedia && item.stok > 0
   );
-
+  // Transaksi tidak bisa dilakukan jika semua menu habis
   if (menuTersedia.length === 0) {
     console.log("[Info] Tidak ada menu yang tersedia untuk transaksi saat ini.");
     return;
   }
-
+  // Keranjang belanja dan penanda pengulangan
   const keranjang: ItemKeranjang[] = [];
   let lanjutBelanja: boolean = true;
-
+  // Mengulang pemilihan menu sampai pembeli selesai
   while (lanjutBelanja) {
     console.log("\nMenu tersedia untuk dipesan:");
     for (const item of menuTersedia) {
@@ -624,43 +624,43 @@ async function prosesTransaksiKasir(): Promise<void> {
         console.log(`  [${item.id}] ${item.nama} - ${formatRupiah(item.harga)} (Stok: ${item.stok})`);
       }
     }
-
+    // Membaca ID menu; kata SELESAI menghentikan belanja
     const pilihId: string = (await tanya("\nMasukkan ID Menu yang dibeli (atau 'SELESAI'): ")).toUpperCase();
     if (pilihId === "SELESAI") {
       break;
     }
-
+    // Mencari menu yang dipilih berdasarkan ID
     const menuDipilih: MenuItem | undefined = daftarMenu.find(
       (item: MenuItem): boolean => item.id === pilihId
     );
-
+    // Menolak ID yang tidak terdaftar
     if (menuDipilih === undefined) {
       console.log(`[Gagal] ID Menu "${pilihId}" tidak ditemukan.`);
       continue;
     }
-
+    // Menolak menu yang tidak aktif atau stoknya habis
     if (!menuDipilih.tersedia || menuDipilih.stok <= 0) {
       console.log(`[Gagal] Menu "${menuDipilih.nama}" sedang habis atau tidak tersedia.`);
       continue;
     }
-
+    // Membaca jumlah porsi yang dibeli
     const jumlahBeli: number = await bacaAngkaValid(
       `Jumlah porsi "${menuDipilih.nama}" (maks ${menuDipilih.stok}): `,
       1
     );
-
+    // Menolak pembelian yang melebihi sisa stok
     if (jumlahBeli > menuDipilih.stok) {
       console.log(`[Gagal] Stok tidak mencukupi. Sisa stok hanya ${menuDipilih.stok} porsi.`);
       continue;
     }
-
+    // Menghitung subtotal item
     const subtotal: number = hitungSubtotal(menuDipilih.harga, jumlahBeli);
     // Kurangi stok menggunakan operator compound '-='
     menuDipilih.stok -= jumlahBeli;
     if (menuDipilih.stok === 0) {
       menuDipilih.tersedia = false;
     }
-
+    // Memasukkan item ke keranjang
     keranjang.push({
       menuId: menuDipilih.id,
       nama: menuDipilih.nama,
@@ -670,35 +670,35 @@ async function prosesTransaksiKasir(): Promise<void> {
     });
 
     console.log(`[Keranjang] + ${jumlahBeli}x ${menuDipilih.nama} (${formatRupiah(subtotal)})`);
-
+    // Selain jawaban Y, belanja dianggap selesai
     const tanyaLagi: string = (await tanya("Tambah item lain ke keranjang? (Y/N): ")).toUpperCase();
     if (tanyaLagi !== "Y") {
       lanjutBelanja = false;
     }
   }
-
+  // Membatalkan transaksi jika tidak ada item
   if (keranjang.length === 0) {
     console.log("[Batal] Keranjang kosong, transaksi dibatalkan.");
     return;
   }
-
+  // Penjumlah total harga dan total porsi
   let totalKotor: number = 0;
   let totalPorsi: number = 0;
-
+  // Menjumlahkan seluruh isi keranjang dengan forEach
   keranjang.forEach((item: ItemKeranjang): void => {
     totalKotor += item.subtotal;
     totalPorsi += item.jumlah;
   });
-
+  // Menghitung diskon dan total yang harus dibayar
   const diskon: number = hitungDiskonTransaksi(totalKotor, totalPorsi);
   const totalBayarAkhir: number = totalKotor - diskon;
-
+  // Menampilkan ringkasan pembayaran
   console.log("\n=== RINGKASAN PEMBAYARAN ===");
   console.log(`Total Porsi    : ${totalPorsi} porsi`);
   console.log(`Subtotal       : ${formatRupiah(totalKotor)}`);
   console.log(`Diskon / Promo : -${formatRupiah(diskon)}`);
   console.log(`Total Tagihan  : ${formatRupiah(totalBayarAkhir)}`);
-
+  // Membaca uang pembeli (minimal sebesar tagihan) dan menghitung kembalian
   const uangPembeli: number = await bacaAngkaValid(
     "Masukkan uang pembayaran (Rp): ",
     Math.ceil(totalBayarAkhir)
@@ -734,7 +734,7 @@ async function prosesTransaksiKasir(): Promise<void> {
  */
 async function mainMenu(): Promise<void> {
   let berjalan: boolean = true;
-
+  // Menu ditampilkan berulang selama berjalan bernilai true
   while (berjalan) {
     console.log("");
     cetakGaris("=", 56);
@@ -748,9 +748,9 @@ async function mainMenu(): Promise<void> {
     console.log("6. Proses Transaksi Kasir");
     console.log("0. Keluar Aplikasi");
     cetakGaris("-", 56);
-
+    // Membaca pilihan menu dari pengguna
     const pilihan: string = await tanya("Pilih menu (0-6): ");
-
+    // Menjalankan fitur sesuai pilihan; default menangani input tidak valid
     switch (pilihan) {
       case "1":
         await tambahMenu();
@@ -771,7 +771,7 @@ async function mainMenu(): Promise<void> {
         await prosesTransaksiKasir();
         break;
       case "0":
-        console.log("\nTerima kasih! Aplikasi Kasir KantinKu ditutup.");
+        // Menghentikan pengulangan menu utama
         berjalan = false;
         break;
       default:
@@ -779,8 +779,9 @@ async function mainMenu(): Promise<void> {
         break;
     }
   }
-
+  // Menutup input terminal lalu menampilkan pesan penutup
   rl.close();
+  console.log("\nTerima kasih! Aplikasi Kasir KantinKu ditutup.");
 }
 
 // Menjalankan titik masuk utama aplikasi
