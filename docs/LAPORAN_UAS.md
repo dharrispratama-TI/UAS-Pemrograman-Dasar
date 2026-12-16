@@ -16,7 +16,7 @@ Kelas: T1G | Kelompok:8
 | 3. | Danial Rajwa Harris Pratama | 263140707111057 | @dharrispratama-TI |
 
 **Tautan Repository GitHub (Public):**
-https://github.com/cristianlambok/UAS-Pemrograman-Dasar
+https://github.com/dharrispratama-TI/UAS-Pemrograman-Dasar
 
 **PROGRAM STUDI TEKNOLOGI INFORMASI**
 **FAKULTAS VOKASI — UNIVERSITAS BRAWIJAYA — MALANG**
